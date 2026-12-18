@@ -194,10 +194,15 @@
       var done = saved.mode === "study" ? Object.keys(saved.checked).length : saved.idx;
       c.appendChild(el("p", null, "Turite nebaigtą " + (saved.mode === "study" ? "mokymosi" : "egzamino") +
         " viktoriną: " + done + " iš " + saved.ids.length + "."));
+      var savedRow = el("div", "row");
       var cont = el("button", "primary", "Tęsti nebaigtą viktoriną");
-      cont.style.width = "100%";
+      cont.style.flexGrow = "2";
       cont.onclick = function () { S = saved; renderQuestion(); };
-      c.appendChild(cont);
+      var drop = el("button", null, "Atsisakyti");
+      drop.onclick = function () { clearSaved(); S = null; renderStart(); };
+      savedRow.appendChild(cont);
+      savedRow.appendChild(drop);
+      c.appendChild(savedRow);
       app.appendChild(c);
     }
 
@@ -246,6 +251,16 @@
 
     var top = el("div", "top");
     top.appendChild(el("div", "count", "Klausimas " + (S.idx + 1) + " iš " + S.ids.length));
+    var abort = el("button", "ghost", "Nutraukti");
+    abort.onclick = function () {
+      if (armed !== "abort") {
+        armed = "abort";
+        message = "Spauskite „Nutraukti“ dar kartą, jei tikrai norite nutraukti. Atsakymai bus ištrinti.";
+        return renderQuestion();
+      }
+      armed = null; message = ""; clearSaved(); S = null; renderStart();
+    };
+    top.appendChild(abort);
     var home = el("button", "ghost", "Pradžia");
     home.onclick = function () { armed = null; message = ""; save(); renderStart(); };
     top.appendChild(home);
