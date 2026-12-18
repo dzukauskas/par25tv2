@@ -22,7 +22,7 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --page: #232323; --ink: #f3f3ee; --muted: #b4b4ad; --rule: #f3f3ee;
-      --soft: #4a4a47; --sel-bg: #f2c200; --sel-ink: #1f1f1f;
+      --soft: #4a4a47; --sel-bg: #f3f3ee; --sel-ink: #1f1f1f;
       --ok: #2f9a4d; --bad: #d8434a; --focus: #7fb0ff;
     }
   }
@@ -38,6 +38,16 @@
   }
   main { max-width: 640px; margin: 0 auto; padding: 20px 16px 56px; }
   h1 { font-size: 30px; line-height: 1.1; margin: 8px 0 6px; font-weight: 800; letter-spacing: -0.01em; }
+  /* Group code as the page's sign: yellow letters on dark, a yellow plate on light
+     (yellow letters on white would be unreadable). */
+  .brand {
+    display: inline-block; font-size: 52px; line-height: 0.95; font-weight: 900; letter-spacing: -0.02em;
+    margin: 12px 0 4px; padding: 6px 12px 4px; border-radius: 4px;
+    background: var(--yellow); color: #1f1f1f;
+  }
+  @media (prefers-color-scheme: dark) {
+    .brand { background: transparent; color: var(--yellow); padding: 0; }
+  }
   h2 { font-size: 18px; margin: 28px 0 10px; font-weight: 800; }
   p { margin: 0 0 8px; }
   .muted { color: var(--muted); }
@@ -282,8 +292,9 @@
     app.textContent = "";
     window.scrollTo(0, 0);
     var total = QUESTIONS.length;
-    app.appendChild(el("h1", null, "PAR25TV2 egzamino viktorina"));
-    app.appendChild(el("p", "muted", total + " " + plural(total, "klausimas", "klausimai", "klausimų") + " banke"));
+    var brand = el("h1", "brand", "PAR25TV2");
+    brand.setAttribute("aria-label", "PAR25TV2 egzamino viktorina");
+    app.appendChild(brand);
 
     var saved = load();
     if (saved) {
@@ -309,7 +320,7 @@
     var pbar = el("div", "pbar");
     pbar.setAttribute("aria-hidden", "true");
     var legend = el("div", "legend");
-    [["learned", "išmokta"], ["learning", "mokomasi"], ["weak", "klystama"], ["new", "nematyta"]].forEach(function (s) {
+    [["learned", "išmokta"], ["learning", "mokomasi"], ["weak", "suklysta"], ["new", "nematyta"]].forEach(function (s) {
       if (counts[s[0]]) { var part = el("div", "s-" + s[0]); part.style.flex = String(counts[s[0]]); pbar.appendChild(part); }
       var item = el("span"); item.appendChild(el("i", "s-" + s[0])); item.appendChild(document.createTextNode(s[1] + " " + counts[s[0]]));
       legend.appendChild(item);
@@ -339,7 +350,7 @@
     });
 
     app.appendChild(el("h2", null, "Ką kartoti"));
-    var orders = [["weak", "Silpnos vietos", "Klausimai, kuriuose klystate, o likusios vietos užpildomos dar nematytais"], ["random", "Atsitiktiniai", "Visi klausimai atsitiktine tvarka"]];
+    var orders = [["weak", "Silpnos vietos", weakSummary(counts, pick.count || total)], ["random", "Atsitiktiniai", "Visi klausimai atsitiktine tvarka"]];
     orders.forEach(function (m) {
       var b = el("button", "choice" + (pick.order === m[0] ? " on" : ""));
       b.setAttribute("aria-pressed", pick.order === m[0]);
@@ -348,7 +359,6 @@
       b.onclick = function () { pick.order = m[0]; progressArmed = false; renderStart(); };
       app.appendChild(b);
     });
-    if (pick.order === "weak") app.appendChild(el("p", "hint", weakSummary(counts, pick.count || total)));
 
     app.appendChild(el("h2", null, "Klausimų skaičius"));
     var row = el("div", "row");
