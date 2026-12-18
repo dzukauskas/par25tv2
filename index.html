@@ -339,7 +339,7 @@
     });
 
     app.appendChild(el("h2", null, "Ką kartoti"));
-    var orders = [["weak", "Silpnos vietos", "Pirmiausia klausimai, kuriuose klystate, tada dar nematyti"], ["random", "Atsitiktiniai", "Visi klausimai atsitiktine tvarka"]];
+    var orders = [["weak", "Silpnos vietos", "Klausimai, kuriuose klystate, o likusios vietos užpildomos dar nematytais"], ["random", "Atsitiktiniai", "Visi klausimai atsitiktine tvarka"]];
     orders.forEach(function (m) {
       var b = el("button", "choice" + (pick.order === m[0] ? " on" : ""));
       b.setAttribute("aria-pressed", pick.order === m[0]);
