@@ -207,6 +207,21 @@
     b.learning.sort(function (x, y) { return progress.q[x.k].s - progress.q[y.k].s; });
     return b.weak.concat(b.learning, b["new"], b.learned).map(function (q) { return q.id; });
   }
+  // What a weak-spots round of n questions will contain, in the order weakOrder() fills it.
+  function weakSummary(c, n) {
+    if (!c.weak && !c.learning) return "Klaidų dar nėra, todėl bus parinkti nematyti klausimai.";
+    var wk = Math.min(c.weak, n), lr = Math.min(c.learning, n - wk);
+    var nw = Math.min(c["new"], n - wk - lr), ld = n - wk - lr - nw;
+    var parts = [];
+    if (wk) parts.push(wk + " " + plural(wk, "klausimas", "klausimai", "klausimų") + ", " + (wk === 1 ? "kuriame" : "kuriuose") + " klydote");
+    if (lr) parts.push(lr + " pusiau " + plural(lr, "išmoktas", "išmokti", "išmoktų"));
+    if (nw) parts.push(nw + " " + plural(nw, "nematytas", "nematyti", "nematytų"));
+    if (ld) parts.push(ld + " jau " + plural(ld, "išmoktas", "išmokti", "išmoktų"));
+    var last = parts.pop();
+    // "..., kuriuose klydote, ir 21 nematytas": the clause closes with a comma before "ir".
+    var and = parts.length === 1 && wk ? ", ir " : " ir ";
+    return "Į ratą pateks " + (parts.length ? parts.join(", ") + and : "") + last + ". Jie bus išmaišyti tarpusavyje.";
+  }
   function isStandalone() {
     return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   }
@@ -333,6 +348,7 @@
       b.onclick = function () { pick.order = m[0]; progressArmed = false; renderStart(); };
       app.appendChild(b);
     });
+    if (pick.order === "weak") app.appendChild(el("p", "hint", weakSummary(counts, pick.count || total)));
 
     app.appendChild(el("h2", null, "Klausimų skaičius"));
     var row = el("div", "row");
