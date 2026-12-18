@@ -414,7 +414,12 @@
     top.appendChild(home);
     app.appendChild(top);
     var bar = el("div", "bar"), fill = el("div");
-    fill.style.width = Math.round(((S.idx + (checked ? 1 : 0)) / S.ids.length) * 100) + "%";
+    // Study mode: questions checked so far. Exam mode: questions answered, since
+    // one can skip ahead and come back, so the bar is full once all are answered.
+    var doneCount = S.mode === "exam"
+      ? S.ids.filter(function (qid) { return answeredParts(BY_ID[qid], S.answers[qid]).done > 0; }).length
+      : S.idx + (checked ? 1 : 0);
+    fill.style.width = Math.round((doneCount / S.ids.length) * 100) + "%";
     bar.appendChild(fill); app.appendChild(bar);
 
     var rec = progress.q[q.k];
